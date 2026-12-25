@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>لعبة التخمين مع عمر — النسخة الأسطورية</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: rgba(15, 23, 42, 0.78);
+      --border: rgba(251, 191, 36, 0.22);
+      --gold: #fbbf24;
+      --gold-2: #f59e0b;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 460px at 50% -12%, rgba(251, 191, 36, 0.18), transparent 62%),
+        radial-gradient(750px 420px at 95% 15%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 5% 85%, rgba(167, 139, 250, 0.14), transparent 60%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(15, 23, 42, 0.85));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .crown-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #fef08a, var(--gold), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px;
+      border-radius: 18px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 13px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #fde047, var(--gold-2));
+      color: #111827;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .players-panel {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .players-panel.show { display: grid; }
+
+    .p-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      transition: 0.25s;
+    }
+
+    .p-card.turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22), 0 12px 28px rgba(245, 158, 11, 0.18);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.14), rgba(15, 23, 42, 0.85));
+    }
+
+    .p-card input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(251, 191, 36, 0.35);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 0.95rem;
+      text-align: center;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      outline: none;
+    }
+
+    .p-score {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .p-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .stat strong {
+      font-size: 1.12rem;
+      margin-top: 3px;
+      display: block;
+      color: #f1f5f9;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .shake { animation: shake 0.28s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .top-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    select {
+      flex: 1;
+      min-width: 200px;
+      background: #090e1a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .turn-banner {
+      display: none;
+      text-align: center;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fef08a;
+      border-radius: 14px;
+      padding: 8px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .turn-banner.show { display: block; }
+
+    .question {
+      font-size: 1.18rem;
+      font-weight: 900;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .progress-wrap {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--green), var(--cyan));
+      transition: width 0.35s ease;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: #090e1a;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 15px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-go {
+      background: linear-gradient(135deg, #fde047, var(--gold-2));
+      color: #090e1a;
+      padding: 0 20px;
+      font-size: 0.98rem;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 10px 6px;
+      font-size: 0.82rem;
+    }
+
+    .btn-hint {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 10px 6px;
+      font-size: 0.82rem;
+    }
+
+    .feedback {
+      min-height: 24px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .good { color: #4ade80; }
+    .bad { color: #fca5a5; }
+    .info { color: #fde047; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 14, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 11px 14px;
+      transition: 0.25s;
+    }
+
+    .slot.top3:not(.found):not(.missed) {
+      border-color: rgba(251, 191, 36, 0.22);
+    }
+
+    .slot.found {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), rgba(251, 191, 36, 0.08));
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+
+    .slot.missed {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .slot-l {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .rank {
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde047;
+    }
+
+    .slot.found .rank {
+      background: linear-gradient(135deg, #4ade80, #16a34a);
+      color: #052e16;
+    }
+
+    .ans {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+    .slot.found .ans { color: #ffffff; }
+    .slot.missed .ans { color: #fecaca; }
+
+    .pts {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
+    .slot.found .pts { color: #86efac; }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 4px 0 16px;
+    }
+
+    .reset-best-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    /* End-of-Round Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(160deg, rgba(20, 29, 48, 0.96), rgba(9, 14, 26, 0.98));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255,255,255,0.06) inset;
+      animation: pop 0.25s ease-out;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-emoji { font-size: 2.8rem; margin-bottom: 8px; }
+
+    .modal h2 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fef08a, var(--gold), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .m-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 10px 8px;
+    }
+
+    .m-stat span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .m-stat strong { display: block; font-size: 1.15rem; margin-top: 2px; color: #fde047; }
+
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fde047, var(--gold-2));
+      color: #090e1a;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 11px;
+      font-size: 0.88rem;
+    }
+
+    .btn-close-link {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="crown-tag">👑 إصدار أسطوري • 15 جولة</div>
+        <h1>لعبة التخمين مع عمر</h1>
+        <p>رياضات • دول • عواصم • معلومات عامة</p>
+      </div>
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊 الصوت</button>
+    </header>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeSolo" onclick="setMode('solo')">👤 لاعب واحد</button>
+      <button class="mode-btn" id="modeVersus" onclick="setMode('versus')">⚔️ لاعبان (تنافسي)</button>
+    </div>
+
+    <div class="players-panel" id="playersPanel">
+      <div class="p-card turn" id="p0Card">
+        <input id="p0Name" value="عمر" oninput="updateNames()" maxlength="14" />
+        <div class="p-score" id="p0Score">0</div>
+        <div class="p-meta">الأخطاء: <span id="p0Mistakes">0/4</span></div>
+      </div>
+      <div class="p-card" id="p1Card">
+        <input id="p1Name" value="الخصم" oninput="updateNames()" maxlength="14" />
+        <div class="p-score" id="p1Score">0</div>
+        <div class="p-meta">الأخطاء: <span id="p1Mistakes">0/4</span></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span id="scoreLabel">النقاط</span><strong id="score">0</strong></div>
+      <div class="stat"><span>المكشوف</span><strong id="found">0/10</strong></div>
+      <div class="stat"><span>الأخطاء</span><strong id="mistakes">0/4</strong></div>
+      <div class="stat"><span>الوقت</span><strong id="timer">02:00</strong></div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="top-bar">
+        <span class="badge" id="badge">جولة 1/15</span>
+        <select id="roundSelect" onchange="selectRound(Number(this.value))"></select>
+      </div>
+
+      <div class="turn-banner" id="turnBanner">الدور الآن على: عمر</div>
+
+      <div class="question" id="question">...</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+      <div class="input-row">
+        <input id="guessInput" type="text" placeholder="اكتب تخمينك هنا..." autocomplete="off" />
+        <button class="btn-go" onclick="submitGuess()">تخمين</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-hint" onclick="useHint()">💡 تلميح</button>
+        <button class="btn-soft" onclick="revealAll()">كشف</button>
+        <button class="btn-soft" onclick="shareResult()">مشاركة</button>
+        <button class="btn-soft" onclick="nextRound()">التالية ↻</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <footer>
+      <span>أعلى نتيجة فردي: <strong id="best">0</strong> • سلسلة حالية: <strong id="streak">0</strong></span>
+      <button class="reset-best-btn" onclick="resetBestScore()">تصفير الأعلى</button>
+    </footer>
+  </div>
+
+  <!-- Modal نهاية الجولة -->
+  <div class="modal-backdrop" id="endModal">
+    <div class="modal">
+      <div class="modal-emoji" id="mEmoji">🏆</div>
+      <h2 id="mTitle">انتهت الجولة!</h2>
+      <p id="mDesc">ملخص النتيجة</p>
+      <div class="modal-stats">
+        <div class="m-stat"><span id="mStat1Label">المكشوف</span><strong id="mStat1Val">0/10</strong></div>
+        <div class="m-stat"><span id="mStat2Label">النقاط</span><strong id="mStat2Val">0</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="modalNextRound()">الجولة التالية ↻</button>
+        <div class="modal-row">
+          <button class="btn-outline" onclick="modalReplay()">إعادة الجولة</button>
+          <button class="btn-outline" onclick="shareResult()">مشاركة 📤</button>
+        </div>
+        <button class="btn-close-link" onclick="closeModal()">إغلاق وعرض الإجابات</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROUNDS = [
+      {
+        name: "أكبر دول العالم مساحة",
+        title: "أكبر 10 دول في العالم من حيث المساحة",
+        items: [
+          { main: "روسيا", alts: ["روسيا"], pts: 10 },
+          { main: "كندا", alts: ["كندا"], pts: 9 },
+          { main: "الصين", alts: ["الصين"], pts: 8 },
+          { main: "الولايات المتحدة", alts: ["امريكا", "أمريكا", "usa"], pts: 7 },
+          { main: "البرازيل", alts: ["البرازيل"], pts: 6 },
+          { main: "أستراليا", alts: ["استراليا"], pts: 5 },
+          { main: "الهند", alts: ["الهند"], pts: 4 },
+          { main: "الأرجنتين", alts: ["الارجنتين"], pts: 3 },
+          { main: "كازاخستان", alts: ["كازاخستان"], pts: 2 },
+          { main: "الجزائر", alts: ["الجزائر"], pts: 1 }
+        ]
+      },
+      {
+        name: "أشهر الرياضات",
+        title: "أشهر 10 رياضات في العالم",
+        items: [
+          { main: "كرة القدم", alts: ["قدم", "كورة", "football"], pts: 10 },
+          { main: "الكريكت", alts: ["كريكت", "cricket"], pts: 9 },
+          { main: "كرة السلة", alts: ["سلة", "basketball"], pts: 8 },
+          { main: "الهوكي", alts: ["هوكي", "hockey"], pts: 7 },
+          { main: "التنس", alts: ["تنس", "tennis"], pts: 6 },
+          { main: "كرة الطائرة", alts: ["طائرة", "volleyball"], pts: 5 },
+          { main: "تنس الطاولة", alts: ["بنج بونج", "بينج بونج"], pts: 4 },
+          { main: "البيسبول", alts: ["بيسبول", "baseball"], pts: 3 },
+          { main: "الرجبي", alts: ["رجبي", "rugby"], pts: 2 },
+          { main: "الجولف", alts: ["جولف", "غولف"], pts: 1 }
+        ]
+      },
+      {
+        name: "أكبر الدول العربية",
+        title: "أكبر 10 دول عربية من حيث المساحة",
+        items: [
+          { main: "الجزائر", alts: ["الجزائر"], pts: 10 },
+          { main: "السعودية", alts: ["السعوديه", "المملكة"], pts: 9 },
+          { main: "السودان", alts: ["السودان"], pts: 8 },
+          { main: "ليبيا", alts: ["ليبيا"], pts: 7 },
+          { main: "موريتانيا", alts: ["موريتانيا"], pts: 6 },
+          { main: "مصر", alts: ["مصر"], pts: 5 },
+          { main: "المغرب", alts: ["المغرب"], pts: 4 },
+          { main: "الصومال", alts: ["الصومال"], pts: 3 },
+          { main: "اليمن", alts: ["اليمن"], pts: 2 },
+          { main: "العراق", alts: ["العراق"], pts: 1 }
+        ]
+      },
+      {
+        name: "أشهر أندية الكرة",
+        title: "أكثر 10 أندية كرة قدم شهرةً في العالم",
+        items: [
+          { main: "ريال مدريد", alts: ["الريال", "ريال"], pts: 10 },
+          { main: "برشلونة", alts: ["البارسا", "برشلونه"], pts: 9 },
+          { main: "مانشستر يونايتد", alts: ["اليونايتد"], pts: 8 },
+          { main: "مانشستر سيتي", alts: ["السيتي"], pts: 7 },
+          { main: "ليفربول", alts: ["ليفربول"], pts: 6 },
+          { main: "بايرن ميونخ", alts: ["البايرن"], pts: 5 },
+          { main: "باريس سان جيرمان", alts: ["باريس", "psg"], pts: 4 },
+          { main: "يوفنتوس", alts: ["اليوفي"], pts: 3 },
+          { main: "تشيلسي", alts: ["البلوز"], pts: 2 },
+          { main: "أرسنال", alts: ["ارسنال"], pts: 1 }
+        ]
+      },
+      {
+        name: "الأكثر انتشاراً من اللغات",
+        title: "أكثر 10 لغات انتشاراً في العالم",
+        items: [
+          { main: "الإنجليزية", alts: ["انجليزي", "انجليزية"], pts: 10 },
+          { main: "الصينية (الماندرين)", alts: ["صيني", "ماندرين"], pts: 9 },
+          { main: "الهندية", alts: ["هندي"], pts: 8 },
+          { main: "الإسبانية", alts: ["اسباني"], pts: 7 },
+          { main: "العربية", alts: ["عربي"], pts: 6 },
+          { main: "الفرنسية", alts: ["فرنسي"], pts: 5 },
+          { main: "البنغالية", alts: ["بنغالي"], pts: 4 },
+          { main: "البرتغالية", alts: ["برتغالي"], pts: 3 },
+          { main: "الروسية", alts: ["روسي"], pts: 2 },
+          { main: "الأردية", alts: ["اردو", "اوردو"], pts: 1 }
+        ]
+      },
+      {
+        name: "رياضات أولمبية",
+        title: "أشهر 10 رياضات في الألعاب الأولمبية",
+        items: [
+          { main: "ألعاب القوى", alts: ["جري", "ركض", "قوى"], pts: 10 },
+          { main: "السباحة", alts: ["سباحة"], pts: 9 },
+          { main: "الجمباز", alts: ["جمباز"], pts: 8 },
+          { main: "رفع الأثقال", alts: ["اثقال", "حديد"], pts: 7 },
+          { main: "الملاكمة", alts: ["ملاكمة"], pts: 6 },
+          { main: "المصارعة", alts: ["مصارعة"], pts: 5 },
+          { main: "الجودو", alts: ["جودو"], pts: 4 },
+          { main: "التايكوندو", alts: ["تايكوندو"], pts: 3 },
+          { main: "الرماية", alts: ["رماية"], pts: 2 },
+          { main: "الدراجات", alts: ["دراجات", "سيكل"], pts: 1 }
+        ]
+      },
+      {
+        name: "أكبر الدول سكاناً",
+        title: "أكثر 10 دول في العالم من حيث عدد السكان",
+        items: [
+          { main: "الهند", alts: ["الهند"], pts: 10 },
+          { main: "الصين", alts: ["الصين"], pts: 9 },
+          { main: "الولايات المتحدة", alts: ["امريكا", "أمريكا"], pts: 8 },
+          { main: "إندونيسيا", alts: ["اندونيسيا"], pts: 7 },
+          { main: "باكستان", alts: ["باكستان"], pts: 6 },
+          { main: "نيجيريا", alts: ["نيجيريا"], pts: 5 },
+          { main: "البرازيل", alts: ["البرازيل"], pts: 4 },
+          { main: "بنغلاديش", alts: ["بنجلاديش"], pts: 3 },
+          { main: "روسيا", alts: ["روسيا"], pts: 2 },
+          { main: "المكسيك", alts: ["المكسيك"], pts: 1 }
+        ]
+      },
+      {
+        name: "اختراعات غيرت العالم",
+        title: "أشهر 10 اختراعات غيرت تاريخ البشرية",
+        items: [
+          { main: "الكهرباء", alts: ["كهرباء", "مصباح"], pts: 10 },
+          { main: "الإنترنت", alts: ["نت", "انترنت"], pts: 9 },
+          { main: "الهاتف", alts: ["جوال", "تلفون"], pts: 8 },
+          { main: "السيارة", alts: ["سيارة"], pts: 7 },
+          { main: "الطائرة", alts: ["طائرة", "طيارة"], pts: 6 },
+          { main: "الكمبيوتر", alts: ["حاسوب", "لابتوب"], pts: 5 },
+          { main: "الطباعة", alts: ["مطبعة"], pts: 4 },
+          { main: "البوصلة", alts: ["بوصلة"], pts: 3 },
+          { main: "المضاد الحيوي", alts: ["بنسلين", "مضاد"], pts: 2 },
+          { main: "العجلة", alts: ["عجلة"], pts: 1 }
+        ]
+      },
+      {
+        name: "عواصم شهيرة",
+        title: "أشهر 10 عواصم في العالم",
+        items: [
+          { main: "الرياض", alts: ["الرياض"], pts: 10 },
+          { main: "لندن", alts: ["لندن"], pts: 9 },
+          { main: "باريس", alts: ["باريس"], pts: 8 },
+          { main: "طوكيو", alts: ["طوكيو"], pts: 7 },
+          { main: "واشنطن", alts: ["واشنطن"], pts: 6 },
+          { main: "القاهرة", alts: ["القاهرة"], pts: 5 },
+          { main: "مدريد", alts: ["مدريد"], pts: 4 },
+          { main: "روما", alts: ["روما"], pts: 3 },
+          { main: "برلين", alts: ["برلين"], pts: 2 },
+          { main: "موسكو", alts: ["موسكو"], pts: 1 }
+        ]
+      },
+      {
+        name: "أطول الأنهار",
+        title: "أشهر وأطول 10 أنهار في العالم",
+        items: [
+          { main: "النيل", alts: ["نهر النيل", "النيل"], pts: 10 },
+          { main: "الأمازون", alts: ["نهر الامازون", "الامازون"], pts: 9 },
+          { main: "اليانغتسي", alts: ["يانغتسي", "اليانغتسي"], pts: 8 },
+          { main: "المسيسيبي", alts: ["المسيسيبي"], pts: 7 },
+          { main: "الدانوب", alts: ["الدانوب"], pts: 6 },
+          { main: "الفولغا", alts: ["الفولغا"], pts: 5 },
+          { main: "الفرات", alts: ["نهر الفرات"], pts: 4 },
+          { main: "دجلة", alts: ["نهر دجلة"], pts: 3 },
+          { main: "الراين", alts: ["الراين"], pts: 2 },
+          { main: "الميكونغ", alts: ["الميكونغ"], pts: 1 }
+        ]
+      },
+      {
+        name: "أساطير الكرة",
+        title: "أشهر 10 لاعبين في تاريخ كرة القدم",
+        items: [
+          { main: "ميسي", alts: ["ليونيل ميسي", "messi"], pts: 10 },
+          { main: "كريستيانو رونالدو", alts: ["رونالدو", "الدون", "cr7"], pts: 9 },
+          { main: "بيليه", alts: ["بيليه"], pts: 8 },
+          { main: "مارادونا", alts: ["مارادونا"], pts: 7 },
+          { main: "زيدان", alts: ["زين الدين زيدان"], pts: 6 },
+          { main: "رونالدينيو", alts: ["رونالدينيو"], pts: 5 },
+          { main: "الظاهرة رونالدو", alts: ["رونالدو البرازيلي", "r9"], pts: 4 },
+          { main: "نيمار", alts: ["نيمار"], pts: 3 },
+          { main: "مبابي", alts: ["كيليان مبابي"], pts: 2 },
+          { main: "محمد صلاح", alts: ["صلاح", "ابو مكة"], pts: 1 }
+        ]
+      },
+      {
+        name: "شركات التقنية",
+        title: "أشهر 10 شركات تقنية في العالم",
+        items: [
+          { main: "أبل", alts: ["ابل", "apple"], pts: 10 },
+          { main: "مايكروسوفت", alts: ["microsoft"], pts: 9 },
+          { main: "جوجل", alts: ["قوقل", "google"], pts: 8 },
+          { main: "إنفيديا", alts: ["انفيديا", "nvidia"], pts: 7 },
+          { main: "أمازون", alts: ["amazon"], pts: 6 },
+          { main: "ميتا", alts: ["فيسبوك", "meta"], pts: 5 },
+          { main: "تسلا", alts: ["tesla"], pts: 4 },
+          { main: "سامسونج", alts: ["samsung"], pts: 3 },
+          { main: "إنتل", alts: ["intel"], pts: 2 },
+          { main: "سوني", alts: ["sony"], pts: 1 }
+        ]
+      },
+      {
+        name: "أجرام وكواكب",
+        title: "أشهر 10 أجرام وكواكب في الفضاء",
+        items: [
+          { main: "الشمس", alts: ["الشمس"], pts: 10 },
+          { main: "القمر", alts: ["القمر"], pts: 9 },
+          { main: "الأرض", alts: ["الارض"], pts: 8 },
+          { main: "المريخ", alts: ["المريخ"], pts: 7 },
+          { main: "المشتري", alts: ["المشتري"], pts: 6 },
+          { main: "زحل", alts: ["زحل"], pts: 5 },
+          { main: "عطارد", alts: ["عطارد"], pts: 4 },
+          { main: "الزهرة", alts: ["الزهرة"], pts: 3 },
+          { main: "أورانوس", alts: ["اورانوس"], pts: 2 },
+          { main: "نبتون", alts: ["نبتون"], pts: 1 }
+        ]
+      },
+      {
+        name: "أسرع الحيوانات",
+        title: "أشهر 10 حيوانات سريعة في العالم",
+        items: [
+          { main: "الفهد", alts: ["شيتاه", "الفهد الصياد"], pts: 10 },
+          { main: "الصقر", alts: ["شاهين", "الصقر"], pts: 9 },
+          { main: "الغزال", alts: ["ظبي", "الغزال"], pts: 8 },
+          { main: "الحصان", alts: ["خيل", "الحصان"], pts: 7 },
+          { main: "النعامة", alts: ["نعامة"], pts: 6 },
+          { main: "الأسد", alts: ["أسد", "اسد"], pts: 5 },
+          { main: "الذئب", alts: ["ذئب"], pts: 4 },
+          { main: "الكلب السلوقي", alts: ["سلوقي"], pts: 3 },
+          { main: "الدلفين", alts: ["دلفين"], pts: 2 },
+          { main: "القرش", alts: ["قرش"], pts: 1 }
+        ]
+      },
+      {
+        name: "معالم عالمية",
+        title: "أشهر 10 معالم في العالم",
+        items: [
+          { main: "الكعبة المشرفة", alts: ["الكعبة", "الحرم"], pts: 10 },
+          { main: "الأهرامات", alts: ["الاهرام", "الاهرامات"], pts: 9 },
+          { main: "برج إيفل", alts: ["ايفل", "برج ايفل"], pts: 8 },
+          { main: "سور الصين العظيم", alts: ["سور الصين"], pts: 7 },
+          { main: "برج خليفة", alts: ["خليفة"], pts: 6 },
+          { main: "تمثال الحرية", alts: ["الحرية"], pts: 5 },
+          { main: "الكولوسيوم", alts: ["كولوسيوم"], pts: 4 },
+          { main: "البتراء", alts: ["البتراء"], pts: 3 },
+          { main: "تاج محل", alts: ["تاج محل"], pts: 2 },
+          { main: "ساعة بيغ بن", alts: ["بيغ بن"], pts: 1 }
+        ]
+      }
+    ];
+
+    const MAX_MISTAKES = 4;
+    const ROUND_SECONDS = 120;
+
+    let mode = "solo";
+    let roundIdx = 0;
+    let score = 0;
+    let best = Number(localStorage.getItem("omar_top10_best") || 0);
+    let streak = 0;
+    let found = new Set();
+    let mistakes = 0;
+    let timeLeft = ROUND_SECONDS;
+    let gameOver = false;
+    let soundOn = true;
+    let audioCtx = null;
+
+    let turn = 0;
+    let players = [
+      { name: "عمر", score: 0, mistakes: 0, streak: 0 },
+      { name: "الخصم", score: 0, mistakes: 0, streak: 0 }
+    ];
+
+    function beep(freq = 600, dur = 0.12, type = "sine") {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊 الصوت" : "🔇 مكتوم";
+    }
+
+    function resetBestScore() {
+      best = 0;
+      localStorage.setItem("omar_top10_best", "0");
+      setFeedback("تم تصفير أعلى نتيجة.", "info");
+      render();
+    }
+
+    function norm(s) {
+      return s.trim().toLowerCase()
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/^ال/, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ");
+    }
+
+    function updateNames() {
+      players[0].name = document.getElementById("p0Name").value.trim() || "اللاعب 1";
+      players[1].name = document.getElementById("p1Name").value.trim() || "اللاعب 2";
+      render();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modeSolo").classList.toggle("active", mode === "solo");
+      document.getElementById("modeVersus").classList.toggle("active", mode === "versus");
+      document.getElementById("playersPanel").classList.toggle("show", mode === "versus");
+      document.getElementById("turnBanner").classList.toggle("show", mode === "versus");
+      closeModal();
+      resetRoundState();
+      setFeedback(mode === "versus" ? `بدأت المواجهة! دور ${players[turn].name}` : "", "info");
+      render();
+    }
+
+    function populateSelect() {
+      const sel = document.getElementById("roundSelect");
+      sel.innerHTML = ROUNDS.map((r, i) => `<option value="${i}">${i + 1}. ${r.name}</option>`).join("");
+    }
+
+    function resetRoundState() {
+      found.clear();
+      mistakes = 0;
+      timeLeft = ROUND_SECONDS;
+      gameOver = false;
+      turn = 0;
+      players.forEach(p => { p.score = 0; p.mistakes = 0; p.streak = 0; });
+    }
+
+    function selectRound(idx) {
+      roundIdx = idx;
+      closeModal();
+      resetRoundState();
+      setFeedback("");
+      render();
+    }
+
+    function setFeedback(msg, cls = "") {
+      const el = document.getElementById("feedback");
+      el.textContent = msg;
+      el.className = "feedback " + cls;
+    }
+
+    function openEndModal(reasonEmoji, reasonTitle, reasonDesc) {
+      document.getElementById("mEmoji").textContent = reasonEmoji;
+      document.getElementById("mTitle").textContent = reasonTitle;
+      document.getElementById("mDesc").textContent = reasonDesc;
+
+      if (mode === "solo") {
+        document.getElementById("mStat1Label").textContent = "المكشوف";
+        document.getElementById("mStat1Val").textContent = `${found.size}/10`;
+        document.getElementById("mStat2Label").textContent = "النقاط";
+        document.getElementById("mStat2Val").textContent = score;
+      } else {
+        document.getElementById("mStat1Label").textContent = players[0].name;
+        document.getElementById("mStat1Val").textContent = players[0].score;
+        document.getElementById("mStat2Label").textContent = players[1].name;
+        document.getElementById("mStat2Val").textContent = players[1].score;
+      }
+
+      document.getElementById("endModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("endModal").classList.remove("show");
+    }
+
+    function modalReplay() {
+      closeModal();
+      resetRoundState();
+      setFeedback("بدأت الجولة من جديد!", "info");
+      render();
+    }
+
+    function modalNextRound() {
+      nextRound();
+    }
+
+    function announceWinner(prefix = "") {
+      if (mode !== "versus") return;
+      const [a, b] = players;
+      if (a.score > b.score) {
+        setFeedback(`🏆 فاز ${a.name} (${a.score} - ${b.score})!`, "good");
+        openEndModal("🏆", `فاز ${a.name}!`, `${prefix}النتيجة النهائية: ${a.score} مقابل ${b.score}`);
+      } else if (b.score > a.score) {
+        setFeedback(`🏆 فاز ${b.name} (${b.score} - ${a.score})!`, "good");
+        openEndModal("🏆", `فاز ${b.name}!`, `${prefix}النتيجة النهائية: ${b.score} مقابل ${a.score}`);
+      } else {
+        setFeedback(`🤝 تعادل! (${a.score} - ${b.score})`, "info");
+        openEndModal("🤝", "تعادل أسطوري!", `${prefix}تساوى الطرفان بنتيجة ${a.score} لكل لاعب`);
+      }
+    }
+
+    function render() {
+      const r = ROUNDS[roundIdx];
+      document.getElementById("roundSelect").value = roundIdx;
+      document.getElementById("badge").textContent = `جولة ${roundIdx + 1}/${ROUNDS.length}`;
+      document.getElementById("question").textContent = r.title;
+      document.getElementById("best").textContent = best;
+      document.getElementById("found").textContent = `${found.size}/10`;
+      document.getElementById("progressBar").style.width = `${found.size * 10}%`;
+
+      if (mode === "solo") {
+        document.getElementById("scoreLabel").textContent = "النقاط";
+        document.getElementById("score").textContent = score;
+        document.getElementById("mistakes").textContent = `${mistakes}/${MAX_MISTAKES}`;
+        document.getElementById("streak").textContent = streak;
+      } else {
+        document.getElementById("scoreLabel").textContent = "المجموع";
+        document.getElementById("score").textContent = players[0].score + players[1].score;
+        document.getElementById("mistakes").textContent = `${players[turn].mistakes}/${MAX_MISTAKES}`;
+        document.getElementById("streak").textContent = players[turn].streak;
+        document.getElementById("p0Score").textContent = players[0].score;
+        document.getElementById("p1Score").textContent = players[1].score;
+        document.getElementById("p0Mistakes").textContent = `${players[0].mistakes}/${MAX_MISTAKES}`;
+        document.getElementById("p1Mistakes").textContent = `${players[1].mistakes}/${MAX_MISTAKES}`;
+        document.getElementById("p0Card").classList.toggle("turn", !gameOver && turn === 0);
+        document.getElementById("p1Card").classList.toggle("turn", !gameOver && turn === 1);
+        document.getElementById("turnBanner").textContent = gameOver ? "انتهت الجولة" : `الدور الآن على: ${players[turn].name}`;
+      }
+
+      const mm = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const ss = String(timeLeft % 60).padStart(2, "0");
+      document.getElementById("timer").textContent = `${mm}:${ss}`;
+
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      r.items.forEach((it, i) => {
+        const isFound = found.has(i);
+        const cls = [
+          i < 3 ? "top3" : "",
+          isFound ? "found" : (gameOver ? "missed" : "")
+        ].filter(Boolean).join(" ");
+        const row = document.createElement("div");
+        row.className = `slot ${cls}`;
+        row.innerHTML = `
+          <div class="slot-l">
+            <div class="rank">${i + 1}</div>
+            <div class="ans">${isFound || gameOver ? it.main : "••••••••"}</div>
+          </div>
+          <div class="pts">${isFound || gameOver ? it.pts + " ن" : "؟"}</div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function submitGuess() {
+      if (gameOver) return setFeedback("انتهت الجولة — اضغط «التالية»", "info");
+      const input = document.getElementById("guessInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = "";
+      input.focus();
+
+      const g = norm(raw);
+      const r = ROUNDS[roundIdx];
+      const idx = r.items.findIndex(it => [it.main, ...it.alts].map(norm).includes(g));
+
+      if (idx === -1) {
+        beep(210, 0.18, "sawtooth");
+        const card = document.getElementById("card");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+
+        if (mode === "solo") {
+          mistakes++;
+          streak = 0;
+          if (mistakes >= MAX_MISTAKES) {
+            gameOver = true;
+            setFeedback("خلصت أخطاؤك! تم كشف القائمة.", "bad");
+            openEndModal("😅", "خلصت أخطاؤك!", "تم كشف باقي الإجابات في القائمة. تقدر تعيد الجولة أو تنتقل للتالية.");
+          } else {
+            setFeedback(`غلط ❌ (باقي ${MAX_MISTAKES - mistakes} أخطاء)`, "bad");
+          }
+        } else {
+          const cur = players[turn];
+          cur.mistakes++;
+          cur.streak = 0;
+          if (players[0].mistakes >= MAX_MISTAKES && players[1].mistakes >= MAX_MISTAKES) {
+            gameOver = true;
+            announceWinner("انتهت أخطاء اللاعبين! ");
+          } else {
+            const next = turn === 0 ? 1 : 0;
+            if (players[next].mistakes < MAX_MISTAKES) turn = next;
+            setFeedback(`غلط من ${cur.name} ❌ — الدور على ${players[turn].name}`, "bad");
+          }
+        }
+        render();
+        return;
+      }
+
+      if (found.has(idx)) {
+        setFeedback("موجودة من قبل!", "info");
+        return;
+      }
+
+      found.add(idx);
+      beep(760, 0.12, "triangle");
+
+      if (mode === "solo") {
+        streak++;
+        const bonus = streak >= 3 ? 2 : 0;
+        const pts = r.items[idx].pts + bonus;
+        score += pts;
+        if (score > best) {
+          best = score;
+          localStorage.setItem("omar_top10_best", String(best));
+        }
+        setFeedback(`صح! ${r.items[idx].main} (+${pts})${bonus ? " 🔥 بونص" : ""}`, "good");
+        if (found.size === 10) {
+          gameOver = true;
+          beep(980, 0.25, "triangle");
+          setFeedback("أسطورة! جبت العشرة كلها 🎉", "good");
+          openEndModal("🎉", "أسطورة يا بطل!", "جبت جميع الإجابات العشر كاملة! كمل على الجولة التالية.");
+        }
+      } else {
+        const cur = players[turn];
+        cur.streak++;
+        const bonus = cur.streak >= 3 ? 2 : 0;
+        const pts = r.items[idx].pts + bonus;
+        cur.score += pts;
+        setFeedback(`${cur.name} جابها: ${r.items[idx].main} (+${pts})${bonus ? " 🔥" : ""}`, "good");
+        if (found.size === 10) {
+          gameOver = true;
+          beep(980, 0.25, "triangle");
+          announceWinner("اكتملت الإجابات العشر! ");
+        }
+      }
+      render();
+    }
+
+    function useHint() {
+      if (gameOver) return;
+      const r = ROUNDS[roundIdx];
+      const rem = r.items.map((it, i) => ({ it, i })).filter(x => !found.has(x.i));
+      if (!rem.length) return;
+      const pick = rem[0];
+      const hint = pick.it.main.startsWith("ال") ? pick.it.main.slice(0, 4) : pick.it.main.slice(0, 2);
+      setFeedback(`تلميح لرقم ${pick.i + 1}: يبدأ بـ «${hint}...»`, "info");
+    }
+
+    function revealAll() {
+      gameOver = true;
+      if (mode === "versus") announceWinner("تم كشف الإجابات! ");
+      else {
+        setFeedback("تم كشف جميع الإجابات.", "info");
+        openEndModal("👀", "تم كشف القائمة", "اطّلع على الإجابات وجرّب جولة ثانية!");
+      }
+      render();
+    }
+
+    function nextRound() {
+      selectRound((roundIdx + 1) % ROUNDS.length);
+    }
+
+    async function shareResult() {
+      const r = ROUNDS[roundIdx];
+      const text = mode === "versus"
+        ? `لعبة التخمين مع عمر (${r.name})\n${players[0].name}: ${players[0].score} | ${players[1].name}: ${players[1].score}`
+        : `لعبة التخمين مع عمر — ${r.name}\nالمكشوف: ${found.size}/10 | النقاط: ${score}`;
+      try {
+        if (navigator.share) await navigator.share({ text });
+        else {
+          await navigator.clipboard.writeText(text);
+          setFeedback("تم نسخ النتيجة!", "good");
+        }
+      } catch (_) {}
+    }
+
+    setInterval(() => {
+      if (gameOver) return;
+      timeLeft = Math.max(0, timeLeft - 1);
+      if (timeLeft === 0) {
+        gameOver = true;
+        if (mode === "versus") announceWinner("انتهى الوقت! ");
+        else {
+          setFeedback("انتهى الوقت! تم كشف القائمة.", "bad");
+          openEndModal("⏰", "انتهى الوقت!", "خلص الوقت المحدد للجولة. تم كشف باقي الإجابات.");
+        }
+      }
+      render();
+    }, 1000);
+
+    document.getElementById("guessInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitGuess();
+    });
+
+    populateSelect();
+    render();
+  </script>
+</body>
+</html>
