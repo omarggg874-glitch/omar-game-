@@ -182,7 +182,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
@@ -197,12 +197,12 @@
 
     .stat span {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
     .stat strong {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       margin-top: 3px;
       display: block;
       color: #f1f5f9;
@@ -455,7 +455,6 @@
       cursor: pointer;
     }
 
-    /* End-of-Round Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -551,7 +550,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <div class="crown-tag">👑 إصدار أسطوري • 15 جولة</div>
+        <div class="crown-tag">👑 إصدار أسطوري • بدون وقت</div>
         <h1>لعبة التخمين مع عمر</h1>
         <p>رياضات • دول • عواصم • معلومات عامة</p>
       </div>
@@ -580,7 +579,6 @@
       <div class="stat"><span id="scoreLabel">النقاط</span><strong id="score">0</strong></div>
       <div class="stat"><span>المكشوف</span><strong id="found">0/10</strong></div>
       <div class="stat"><span>الأخطاء</span><strong id="mistakes">0/4</strong></div>
-      <div class="stat"><span>الوقت</span><strong id="timer">02:00</strong></div>
     </div>
 
     <div class="card" id="card">
@@ -616,7 +614,6 @@
     </footer>
   </div>
 
-  <!-- Modal نهاية الجولة -->
   <div class="modal-backdrop" id="endModal">
     <div class="modal">
       <div class="modal-emoji" id="mEmoji">🏆</div>
@@ -882,7 +879,6 @@
     ];
 
     const MAX_MISTAKES = 4;
-    const ROUND_SECONDS = 120;
 
     let mode = "solo";
     let roundIdx = 0;
@@ -891,7 +887,6 @@
     let streak = 0;
     let found = new Set();
     let mistakes = 0;
-    let timeLeft = ROUND_SECONDS;
     let gameOver = false;
     let soundOn = true;
     let audioCtx = null;
@@ -966,7 +961,6 @@
     function resetRoundState() {
       found.clear();
       mistakes = 0;
-      timeLeft = ROUND_SECONDS;
       gameOver = false;
       turn = 0;
       players.forEach(p => { p.score = 0; p.mistakes = 0; p.streak = 0; });
@@ -1063,10 +1057,6 @@
         document.getElementById("p1Card").classList.toggle("turn", !gameOver && turn === 1);
         document.getElementById("turnBanner").textContent = gameOver ? "انتهت الجولة" : `الدور الآن على: ${players[turn].name}`;
       }
-
-      const mm = String(Math.floor(timeLeft / 60)).padStart(2, "0");
-      const ss = String(timeLeft % 60).padStart(2, "0");
-      document.getElementById("timer").textContent = `${mm}:${ss}`;
 
       const list = document.getElementById("list");
       list.innerHTML = "";
@@ -1212,20 +1202,6 @@
         }
       } catch (_) {}
     }
-
-    setInterval(() => {
-      if (gameOver) return;
-      timeLeft = Math.max(0, timeLeft - 1);
-      if (timeLeft === 0) {
-        gameOver = true;
-        if (mode === "versus") announceWinner("انتهى الوقت! ");
-        else {
-          setFeedback("انتهى الوقت! تم كشف القائمة.", "bad");
-          openEndModal("⏰", "انتهى الوقت!", "خلص الوقت المحدد للجولة. تم كشف باقي الإجابات.");
-        }
-      }
-      render();
-    }, 1000);
 
     document.getElementById("guessInput").addEventListener("keydown", e => {
       if (e.key === "Enter") submitGuess();
